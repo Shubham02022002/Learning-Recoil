@@ -1,19 +1,18 @@
 import { selector } from "recoil";
-import {
-  connectionAtom,
-  jobsAtom,
-  messageAtom,
-  notificationAtom,
-} from "./atoms";
+import axios from "axios";
 
-export const allNotificationCount = selector({
-  key: "allNotificationCount",
+export const notificationQuery = selector({
+  key: "notificationQuery",
+  get: async () => {
+    const resp = await axios.get("http://localhost:3000/notifications");
+    return resp.data;
+  },
+});
+
+export const allNotificationsCount = selector({
+  key: "allNotificationsCount",
   get: ({ get }) => {
-    const connectionCount = get(connectionAtom);
-    const jobsCount = get(jobsAtom);
-    const gnCount = get(notificationAtom);
-    const messageCount = get(messageAtom);
-
-    return connectionCount + jobsCount + gnCount + messageCount;
+    const n = get(notificationQuery);
+    return n.connections + n.jobs + n.messages + n.notifications;
   },
 });
